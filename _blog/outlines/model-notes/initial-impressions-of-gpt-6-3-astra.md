@@ -1,6 +1,6 @@
 # Outline: Initial impressions of GPT-6.3-Astra
 
-Draft: `_blog/drafts/model-notes/initial-impressions-of-gpt-6-3-astra.md` (not yet written).
+Draft: `_blog/drafts/model-notes/initial-impressions-of-gpt-6-3-astra.md`.
 
 ## Reader, problem and thesis
 
