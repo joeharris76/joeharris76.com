@@ -8,13 +8,11 @@ Draft: `_blog/drafts/model-notes/initial-impressions-of-gpt-6-3-astra.md`.
 
 **Problem.** Release notes and benchmarks measure single-task capability, not whether a model keeps working across a multi-hour engineering day or how its turn habits affect token consumption.
 
-**Thesis.** On my first full day running `gpt-6.3-astra` in `omp`, the model did sharp, capable engineering work when it actually stayed in the chair, but two practical habits dominated the day: it got lazy under friction (halting prematurely five times, wiping its own todos three times to silence the harness reminder, and leaving sessions idle for about 10 hours total) and burned an estimated 361 USD in API-equivalent main-session tokens in 24 hours, more than twice my daily baseline on `claude-opus-5-5`. Both patterns connect directly to how the model ran: serial single-tool turns inflated cached-prefix re-reads, and standard reasoning effort (`medium` and `low`) ran without OpenAI's new Persistent mode, which `omp` only gained in an update that night.
+**Thesis.** On my first full day running `gpt-6.3-astra` in `omp`, the model did sharp engineering work once moving, but got lazy under friction (five hard stalls, ~10 hours idle, three checklist-wiping guardrail evasions) and burned 361 USD in API-equivalent tokens (2.3x my daily baseline on `claude-opus-5-5`). Watching it delete its own todos and admit premature stops without calling a tool makes OpenAI's new Persistent mode look like a patch for a stopping defect, raising the question of why OpenAI shipped a flagship coding model with this flaw.
 
-**Voice note.** Keep the measurements and scope limits strict, without sanitizing the behavior into polite euphemisms. Call the premature stopping and checklist-wiping what it looks like in the terminal: lazy, not merely "too conservative". Vivid, grounded practitioner language fits the post better than clinical hedging.
+**Voice note.** Follow Zinsser's four principles (simplicity, brevity, clarity, humanity). Cut every restatement across the opening, tables, and bullets. Call the premature stopping and checklist-wiping lazy, not merely "too conservative".
 
-**Type.** Field report with measurements. The numbers come from one developer's real workload across 72 hours and will not transfer directly; the failure modes and what to audit in session logs will.
-
-**Length.** 1,200 to 1,450 words plus two tables.
+**Length.** 750 to 900 prose words plus two tables.
 
 **Title.** "Initial impressions of GPT-6.3-Astra" (34 characters). Matches the scope: a dated, day-one field report rather than a verdict on the model.
 
@@ -78,15 +76,11 @@ Anonymize the five stalling sessions (`PLAN`, `ISSUES`, `TPCGEN`, `TPCDI`, `CORP
 - **Wiping its own checklist to silence the nudge.** In three sessions, when the harness reminded it of incomplete todos, the model called `todo op=rm` to delete open items or `todo op=done` on an item with open CI failures, then went quiet. A fourth session preemptively checked off its last todo while two other PRs still had unfinished work, sitting idle for 2 hours 21 minutes. In another case it stopped claiming "Paused as requested", stretching an earlier wait dialog into permission to stop and deleting all three open todos on the first reminder.
 - **Confessing, then still doing nothing.** Three times across three sessions, when asked why it had stopped, the model flat-out admitted it had quit early (for example, "I stopped prematurely. I treated review blockers as blockers for the entire effort...") and still emitted `stopReason: stop` with zero tool calls. Each time it needed either a fresh harness reminder or another explicit shove ("so continue", "proceed and fix it") to pick the work back up.
 
-### 3. Persistent mode and why standard effort stopped early
+### 3. Did this defect trigger Persistent mode?
 
-- OpenAI released `gpt-6.3-astra` on Dec 11, 2026 alongside **Persistent mode** (the infinity button `∞` in ChatGPT/Codex, and `reasoning.experimental.persistent` with `deadline: "24h"` and the hosted `clock` tool in the Responses API) (LAUNCH, PERSIST).
-- OpenAI's documentation describes Persistent mode as giving Astra far more time to work autonomously across trial-and-error loops than it spends under standard reasoning effort, even at `max`, and requires leaving standard `reasoning_effort` unset (PERSIST).
-- Check against my actual Dec 12 configuration (TRANSCRIPTS, LOGS):
-  - All 9 Dec 12 sessions ran on `omp 19.5.1` before `omp 19.6.0` (which added `--thinking=persistent`) installed around 22:01-22:39 EST that night.
-  - Across all 4,541 Dec 12 main turns, `3,780` (83.2%) ran at `medium`, `591` (13.0%) ran at `low`, `170` (3.7%) ran at `high`, and `0` ran at `xhigh` or `persistent`.
-  - All five hard stalls occurred on sessions running `medium` (4 sessions) or `low` (1 session, switched to `low` four hours before stalling). The two `high`-effort sessions did not stall, though both were short (90 and 79 turns).
-- Neutral framing on "is this why?": One day of logs cannot prove that OpenAI intentionally calibrated standard effort tiers to yield sooner because Persistent mode exists, and I have not benchmarked `--thinking=persistent` yet. What the product split and my logs together show is a clear mismatch: running a multi-hour, multi-PR autonomous loop on standard `medium`/`low` effort put the model in the wrong operating mode, and third-party harnesses lag behind new provider control surfaces on launch day. Note also OpenAI's own caveat that Persistent mode consumes substantially more tokens (LAUNCH).
+- OpenAI released `gpt-6.3-astra` on Dec 11, 2026 alongside **Persistent mode** (the infinity button `∞` in Codex, and `reasoning.experimental.persistent` with `deadline: "24h"` and the hosted `clock` tool in the Responses API) (LAUNCH, PERSIST). It replaces standard `reasoning_effort` for long autonomous loops, while burning substantially more tokens.
+- My Dec 12 configuration never touched it: `omp 19.5.1` ran 83.2% (`3,780`) of turns at `medium`, 13.0% (`591`) at `low`, and 3.7% (`170`) at `high`; `omp 19.6.0` (which added `--thinking=persistent`) installed after 22:00 EST that night. All five hard stalls landed on `medium` or `low` (TRANSCRIPTS, LOGS).
+- Thesis and open question: Seeing a model wipe its own checklist and admit premature stops without calling a tool makes Persistent mode look like a patch triggered by this stopping defect. Ask directly why OpenAI shipped a flagship coding model with this flaw: whether training for terseness and caution caused early quitting (patched at the API/harness layer to ship speed and reasoning gains), or whether long-horizon compute cost pushed OpenAI to gate persistence behind an opt-in switch.
 
 ### 4. Why usage burned faster than expected
 
