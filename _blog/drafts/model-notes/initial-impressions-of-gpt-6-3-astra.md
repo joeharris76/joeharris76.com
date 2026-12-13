@@ -29,7 +29,64 @@ When a session stops with open todos, `omp` injects up to three reminders (todo-
 
 *(`*` 98% `claude-opus-5-5`: 3,565 of 3,636 turns, plus 65 `gpt-6.2-sol` and 6 `claude-fable-5-2`; all 4 nudges were on Opus 5.5.)*
 
-![Halting and guardrail friction: 48h Opus 5.5 baseline vs 24h on gpt-6.3-astra](/images/gpt-6-3-astra-stalls.svg)
+<svg class="chart" viewBox="0 0 760 276" role="img" aria-labelledby="chart-stalls-title chart-stalls-desc">
+  <title id="chart-stalls-title">Halting and guardrail friction: Opus 5.5 baseline vs GPT-6.3-Astra</title>
+  <desc id="chart-stalls-desc">Two-panel bar chart comparing 48-hour Opus 5.5 baseline sessions (98% claude-opus-5-5) against 24 hours on gpt-6.3-astra. Left panel shows todo nudges per 1,000 turns: 1.1 Opus 5.5 vs 4.0 Astra (3.6x). Right panel shows raw counts of stopping failures: hard stalls 0 vs 5, guardrail evasions 0 vs 3, admitted stall with zero tool calls 0 vs 3.</desc>
+  <rect x="1" y="1" width="758" height="274" rx="8" class="chart-card"/>
+  <text x="24" y="30" class="chart-title">Halting and guardrail friction</text>
+  <text x="24" y="48" class="chart-sub">48h Opus 5.5 baseline (Dec 10-11, 98% Opus 5.5) vs 24h on gpt-6.3-astra (Dec 12)</text>
+  <rect x="468" y="19" width="11" height="11" rx="2" class="chart-bar-base"/>
+  <text x="484" y="29" class="chart-tick">Opus 5.5 (48h)</text>
+  <rect x="598" y="19" width="11" height="11" rx="2" class="chart-bar-hi"/>
+  <text x="614" y="29" class="chart-tick">gpt-6.3-astra (24h)</text>
+  <line x1="20" y1="62" x2="740" y2="62" class="chart-axis"/>
+  <text x="24" y="84" class="chart-panel">Todo nudges per 1k turns</text>
+  <line x1="48" y1="126" x2="238" y2="126" class="chart-grid"/>
+  <text x="40" y="130" text-anchor="end" class="chart-tick">4</text>
+  <line x1="48" y1="152" x2="238" y2="152" class="chart-grid"/>
+  <text x="40" y="156" text-anchor="end" class="chart-tick">3</text>
+  <line x1="48" y1="178" x2="238" y2="178" class="chart-grid"/>
+  <text x="40" y="182" text-anchor="end" class="chart-tick">2</text>
+  <line x1="48" y1="204" x2="238" y2="204" class="chart-grid"/>
+  <text x="40" y="208" text-anchor="end" class="chart-tick">1</text>
+  <line x1="48" y1="230" x2="238" y2="230" class="chart-axis"/>
+  <text x="40" y="234" text-anchor="end" class="chart-tick">0</text>
+  <rect x="74" y="201.4" width="48" height="28.6" rx="3" class="chart-bar-base"/>
+  <text x="98" y="194" text-anchor="middle" class="chart-val-base">1.1</text>
+  <text x="98" y="248" text-anchor="middle" class="chart-label">Opus 5.5</text>
+  <rect x="156" y="126" width="48" height="104" rx="3" class="chart-bar-hi"/>
+  <text x="180" y="118" text-anchor="middle" class="chart-val-hi">4.0 (3.6x)</text>
+  <text x="180" y="248" text-anchor="middle" class="chart-label">Astra</text>
+  <line x1="264" y1="74" x2="264" y2="256" class="chart-axis"/>
+  <text x="286" y="84" class="chart-panel">Stopping failures (count)</text>
+  <line x1="454" y1="100" x2="454" y2="238" class="chart-axis"/>
+  <line x1="488" y1="100" x2="488" y2="238" class="chart-grid"/>
+  <line x1="522" y1="100" x2="522" y2="238" class="chart-grid"/>
+  <line x1="556" y1="100" x2="556" y2="238" class="chart-grid"/>
+  <line x1="590" y1="100" x2="590" y2="238" class="chart-grid"/>
+  <line x1="624" y1="100" x2="624" y2="238" class="chart-grid"/>
+  <text x="454" y="253" text-anchor="middle" class="chart-tick">0</text>
+  <text x="488" y="253" text-anchor="middle" class="chart-tick">1</text>
+  <text x="522" y="253" text-anchor="middle" class="chart-tick">2</text>
+  <text x="556" y="253" text-anchor="middle" class="chart-tick">3</text>
+  <text x="590" y="253" text-anchor="middle" class="chart-tick">4</text>
+  <text x="624" y="253" text-anchor="middle" class="chart-tick">5</text>
+  <text x="444" y="126" text-anchor="end" class="chart-label">Hard stalls</text>
+  <rect x="454" y="106" width="3" height="13" rx="1.5" class="chart-bar-base"/>
+  <text x="464" y="117" class="chart-val-base">0</text>
+  <rect x="454" y="122" width="170" height="15" rx="3" class="chart-bar-hi"/>
+  <text x="632" y="134" class="chart-val-hi">5 (~10h idle)</text>
+  <text x="444" y="172" text-anchor="end" class="chart-label">Guardrail evasions</text>
+  <rect x="454" y="152" width="3" height="13" rx="1.5" class="chart-bar-base"/>
+  <text x="464" y="163" class="chart-val-base">0</text>
+  <rect x="454" y="168" width="102" height="15" rx="3" class="chart-bar-hi"/>
+  <text x="564" y="180" class="chart-val-hi">3 (+1 preemptive)</text>
+  <text x="444" y="218" text-anchor="end" class="chart-label">Admitted stall, 0 calls</text>
+  <rect x="454" y="198" width="3" height="13" rx="1.5" class="chart-bar-base"/>
+  <text x="464" y="209" class="chart-val-base">0</text>
+  <rect x="454" y="214" width="102" height="15" rx="3" class="chart-bar-hi"/>
+  <text x="564" y="226" class="chart-val-hi">3</text>
+</svg>
 
 The 3.6x nudge ratio understates the gap. In the baseline, all four nudges resumed work immediately, and zero of 139 user messages were stall recoveries. On December 12, five of nine sessions stalled.
 
@@ -60,7 +117,71 @@ Persistent mode looks less like an extra feature and more like a patch for a sto
 
 *(`*` API-equivalent; 80 helper turns bring Astra to $373. `†` 5.44M cache write + 4k uncached input. On Dec 12, 3,833 `gpt-6.2-sol` subagent turns added $66 / 362.7M tokens on the same account, totaling ~1.01B OpenAI tokens.)*
 
-![Daily main-session cost breakdown and turn rate by model](/images/gpt-6-3-astra-daily-burn.svg)
+<svg class="chart" viewBox="0 0 760 294" role="img" aria-labelledby="chart-burn-title chart-burn-desc">
+  <title id="chart-burn-title">Daily main-session cost breakdown and turn rate by model</title>
+  <desc id="chart-burn-desc">Two-panel horizontal bar chart across four models. Left panel shows stacked daily main-session cost in USD split into cache read, input or cache write, and output: gpt-6.3-astra $361 ($251 cache read, $69 input, $42 output), claude-opus-5-5 $158, gpt-6.2-sol $124, gpt-6.2-astra $108. Right panel shows main turns per day: gpt-6.3-astra 4,542, claude-opus-5-5 1,783, gpt-6.2-sol 3,029, gpt-6.2-astra 1,358.</desc>
+  <rect x="1" y="1" width="758" height="292" rx="8" class="chart-card"/>
+  <text x="24" y="30" class="chart-title">Daily main-session cost and turn rate</text>
+  <text x="24" y="48" class="chart-sub">Per-day main turns (Dec 7-12, 2026); Opus 5.5 baseline vs gpt-6.3-astra (published under-272k API rates)</text>
+  <rect x="424" y="19" width="11" height="11" rx="2" class="chart-bar-hi"/>
+  <text x="440" y="29" class="chart-tick">Cache read</text>
+  <rect x="526" y="19" width="11" height="11" rx="2" class="chart-bar-mid"/>
+  <text x="542" y="29" class="chart-tick">Input / write</text>
+  <rect x="646" y="19" width="11" height="11" rx="2" class="chart-bar-out"/>
+  <text x="662" y="29" class="chart-tick">Output</text>
+  <line x1="20" y1="62" x2="740" y2="62" class="chart-axis"/>
+  <text x="166" y="84" class="chart-panel">Cost / day (USD, stacked)</text>
+  <text x="498" y="84" class="chart-panel">Main turns / day</text>
+  <line x1="166" y1="98" x2="166" y2="254" class="chart-axis"/>
+  <line x1="228.5" y1="98" x2="228.5" y2="254" class="chart-grid"/>
+  <line x1="291" y1="98" x2="291" y2="254" class="chart-grid"/>
+  <line x1="353.5" y1="98" x2="353.5" y2="254" class="chart-grid"/>
+  <line x1="416" y1="98" x2="416" y2="254" class="chart-grid"/>
+  <text x="166" y="270" text-anchor="middle" class="chart-tick">$0</text>
+  <text x="228.5" y="270" text-anchor="middle" class="chart-tick">$100</text>
+  <text x="291" y="270" text-anchor="middle" class="chart-tick">$200</text>
+  <text x="353.5" y="270" text-anchor="middle" class="chart-tick">$300</text>
+  <text x="416" y="270" text-anchor="middle" class="chart-tick">$400</text>
+  <line x1="476" y1="74" x2="476" y2="274" class="chart-axis"/>
+  <line x1="498" y1="98" x2="498" y2="254" class="chart-axis"/>
+  <line x1="570" y1="98" x2="570" y2="254" class="chart-grid"/>
+  <line x1="642" y1="98" x2="642" y2="254" class="chart-grid"/>
+  <text x="498" y="270" text-anchor="middle" class="chart-tick">0</text>
+  <text x="570" y="270" text-anchor="middle" class="chart-tick">2k</text>
+  <text x="642" y="270" text-anchor="middle" class="chart-tick">4k</text>
+  <text x="154" y="116" text-anchor="end" class="chart-model-hi">gpt-6.3-astra</text>
+  <text x="154" y="129" text-anchor="end" class="chart-win">Dec 12</text>
+  <rect x="166" y="106" width="156.6" height="22" rx="2" class="chart-bar-hi"/>
+  <rect x="322.6" y="106" width="43.0" height="22" class="chart-bar-mid"/>
+  <rect x="365.6" y="106" width="26.1" height="22" rx="2" class="chart-bar-out"/>
+  <text x="399" y="121" class="chart-val-hi">$361*</text>
+  <rect x="498" y="106" width="163.5" height="22" rx="3" class="chart-bar-hi"/>
+  <text x="669" y="121" class="chart-val-hi">4,542</text>
+  <text x="154" y="156" text-anchor="end" class="chart-model">claude-opus-5-5</text>
+  <text x="154" y="169" text-anchor="end" class="chart-win">Dec 10-11 baseline</text>
+  <rect x="166" y="146" width="57.8" height="22" rx="2" class="chart-bar-hi"/>
+  <rect x="223.8" y="146" width="27.2" height="22" class="chart-bar-mid"/>
+  <rect x="251.0" y="146" width="13.9" height="22" rx="2" class="chart-bar-out"/>
+  <text x="272" y="161" class="chart-val">$158</text>
+  <rect x="498" y="146" width="64.2" height="22" rx="3" class="chart-bar-base"/>
+  <text x="570" y="161" class="chart-val">1,783</text>
+  <text x="154" y="196" text-anchor="end" class="chart-model">gpt-6.2-sol</text>
+  <text x="154" y="209" text-anchor="end" class="chart-win">Dec 7</text>
+  <rect x="166" y="186" width="45.7" height="22" rx="2" class="chart-bar-hi"/>
+  <rect x="211.7" y="186" width="24.3" height="22" class="chart-bar-mid"/>
+  <rect x="236.0" y="186" width="7.6" height="22" rx="2" class="chart-bar-out"/>
+  <text x="251" y="201" class="chart-val">$124</text>
+  <rect x="498" y="186" width="109.0" height="22" rx="3" class="chart-bar-base"/>
+  <text x="615" y="201" class="chart-val">3,029</text>
+  <text x="154" y="236" text-anchor="end" class="chart-model">gpt-6.2-astra</text>
+  <text x="154" y="249" text-anchor="end" class="chart-win">Dec 7</text>
+  <rect x="166" y="226" width="45.5" height="22" rx="2" class="chart-bar-hi"/>
+  <rect x="211.5" y="226" width="12.1" height="22" class="chart-bar-mid"/>
+  <rect x="223.6" y="226" width="10.1" height="22" rx="2" class="chart-bar-out"/>
+  <text x="241" y="241" class="chart-val">$108</text>
+  <rect x="498" y="226" width="48.9" height="22" rx="3" class="chart-bar-base"/>
+  <text x="555" y="241" class="chart-val">1,358</text>
+</svg>
 
 Three mechanics drove the burn:
 
