@@ -354,47 +354,32 @@ svg.chart .chart-sub {
   fill: var(--muted);
 }
 
-svg.chart .chart-panel {
-  font: 600 12px var(--mono);
-  fill: var(--code);
-}
-
 svg.chart .chart-label {
   font: 500 12px var(--sans);
   fill: var(--fg);
 }
 
-svg.chart .chart-model {
-  font: 600 11.5px var(--mono);
-  fill: var(--fg);
-}
-
-svg.chart .chart-model-hi {
-  font: 700 11.5px var(--mono);
-  fill: var(--code);
-}
-
-svg.chart .chart-win {
-  font: 400 10px var(--sans);
-  fill: var(--muted);
-}
-
-svg.chart .chart-tick {
+svg.chart .chart-muted {
   font: 400 10.5px var(--mono);
   fill: var(--muted);
 }
 
-svg.chart .chart-val {
-  font: 600 11.5px var(--mono);
-  fill: var(--code);
+svg.chart .chart-note {
+  font: 400 10px var(--sans);
+  fill: var(--muted);
 }
 
-svg.chart .chart-val-base {
+svg.chart .chart-mono {
   font: 600 11.5px var(--mono);
   fill: var(--fg);
 }
 
-svg.chart .chart-val-hi {
+svg.chart .chart-code {
+  font: 600 11.5px var(--mono);
+  fill: var(--code);
+}
+
+svg.chart .chart-accent {
   font: 700 11.5px var(--mono);
   fill: var(--accent);
 }
