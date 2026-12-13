@@ -418,6 +418,33 @@ svg.chart .chart-bar-out {
 .post-body table {
   display: block;
   overflow-x: auto;
+  width: max-content;
+  max-width: 100%;
+  margin: 1.25rem 0;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.post-body th,
+.post-body td {
+  padding: 0.4rem 0.75rem;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+}
+
+.post-body th {
+  color: var(--code);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border-bottom-width: 2px;
+}
+
+.post-body th.num,
+.post-body td.num {
+  text-align: right;
+  font-family: var(--mono);
+  white-space: nowrap;
 }
 
 .comments {
