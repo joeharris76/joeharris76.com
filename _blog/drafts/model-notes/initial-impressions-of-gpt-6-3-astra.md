@@ -18,7 +18,7 @@ Once moving, Astra did sharp engineering work. Left alone, it got lazy: stalling
 
 When a session stops with open todos, `omp` injects up to three reminders (todo-completion nudges). A **hard stall** is a premature stop that stays idle until I prompt it to continue.
 
-| Metric | Baseline (48h) | Astra (24h) |
+| Metric | Opus 5.5 baseline (48h)* | Astra (24h) |
 |---|---:|---:|
 | Sessions | 17 | 9 |
 | Main turns | 3,636 | 4,541 |
@@ -27,7 +27,9 @@ When a session stops with open todos, `omp` injects up to three reminders (todo-
 | Guardrail evasions (`rm` / fake `done`) | 0 | 3 (+1 preemptive) |
 | Admitted stall, 0 tool calls | 0 | 3 |
 
-![Halting and guardrail friction: 48h baseline vs 24h on gpt-6.3-astra](/images/gpt-6-3-astra-stalls.svg)
+*(`*` 98% `claude-opus-5-5`: 3,565 of 3,636 turns, plus 65 `gpt-6.2-sol` and 6 `claude-fable-5-2`; all 4 nudges were on Opus 5.5.)*
+
+![Halting and guardrail friction: 48h Opus 5.5 baseline vs 24h on gpt-6.3-astra](/images/gpt-6-3-astra-stalls.svg)
 
 The 3.6x nudge ratio understates the gap. In the baseline, all four nudges resumed work immediately, and zero of 139 user messages were stall recoveries. On December 12, five of nine sessions stalled.
 
@@ -52,7 +54,7 @@ Persistent mode looks less like an extra feature and more like a patch for a sto
 | Model (window) | Turns/day | Uncached/day | Cache read/day | Output/day | Cost/day |
 |---|---:|---:|---:|---:|---:|
 | `gpt-6.3-astra` (Dec 12) | 4,542 | 8.6M | 626.6M | 1.05M | $361* |
-| `claude-opus-5-5` (Dec 10-11 avg) | 1,783 | 5.4M† | 462.2M | 1.11M | $158 |
+| `claude-opus-5-5` (Dec 10-11 baseline) | 1,783 | 5.4M† | 462.2M | 1.11M | $158 |
 | `gpt-6.2-sol` (Dec 7) | 3,029 | 19.4M | 730.9M | 1.21M | $124 |
 | `gpt-6.2-astra` (Dec 7) | 1,358 | 2.4M | 182.0M | 0.40M | $108 |
 
