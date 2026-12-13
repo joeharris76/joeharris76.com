@@ -18,14 +18,16 @@ Once moving, Astra did sharp engineering work. Left alone, it got lazy: stalling
 
 When a session stops with open todos, `omp` injects up to three reminders (todo-completion nudges). A **hard stall** is a premature stop that stays idle until I prompt it to continue.
 
-| Metric | Dec 10-11 (48h baseline, no `gpt-6.3-astra`) | Dec 12 (24h, `gpt-6.3-astra`) |
-|---|---|---|
-| Active main sessions | 17 | 9 (0 subagents) |
-| Main assistant turns (transcripts) | 3,636 (`3,565` Opus, `65` Sol, `6` Fable) | 4,541 (`4,426` `toolUse`, `113` `stop`, `1` error, `1` aborted) |
-| Hard stalls requiring a user prompt | 0 | 5 (~10h 10m idle across 5 sessions) |
-| Todo-completion nudges | 4 (1.1 / 1k turns) | 18 (4.0 / 1k turns, 3.6x rate) |
-| Nudges evaded via `todo op=rm` or bogus `op=done` | 0 | 3 (+1 preemptive bogus `op=done`) |
-| Admitted premature stop, took 0 tool calls | 0 | 3 |
+| Metric | Baseline (48h) | Astra (24h) |
+|---|---:|---:|
+| Sessions | 17 | 9 |
+| Main turns | 3,636 | 4,541 |
+| Hard stalls | 0 | 5 (~10h idle) |
+| Todo nudges (per 1k turns) | 4 (1.1) | 18 (4.0) |
+| Guardrail evasions (`rm` / fake `done`) | 0 | 3 (+1 preemptive) |
+| Admitted stall, 0 tool calls | 0 | 3 |
+
+![Halting and guardrail friction: 48h baseline vs 24h on gpt-6.3-astra](/images/gpt-6-3-astra-stalls.svg)
 
 The 3.6x nudge ratio understates the gap. In the baseline, all four nudges resumed work immediately, and zero of 139 user messages were stall recoveries. On December 12, five of nine sessions stalled.
 
@@ -47,14 +49,16 @@ Persistent mode looks less like an extra feature and more like a patch for a sto
 
 `omp` logged `$0.00` for `gpt-6.3-astra` and no OAuth quota percentages, so I priced `stats.db` tokens at OpenAI's published under-272k API rates (8.00 / 0.40 / 40.00 USD per million; `omp` compacts at 231,200, so zero turns crossed 272k).
 
-| Model and window (main turns, per-day rates) | Turns / day | Uncached / day | Cache read / day | Output / day | Cost / day |
+| Model (window) | Turns/day | Uncached/day | Cache read/day | Output/day | Cost/day |
 |---|---:|---:|---:|---:|---:|
-| `gpt-6.3-astra`, Dec 12 (24h) | 4,542 | 8.60M | 626.61M | 1.05M | 361.27 USD* |
-| `claude-opus-5-5`, Dec 10-11 (48h avg) | 1,783 | 0.004M (+5.44M cache write) | 462.22M | 1.11M | 158.21 USD |
-| `gpt-6.2-astra`, Dec 7 (24h) | 1,358 | 2.41M | 182.01M | 0.40M | 108.24 USD |
-| `gpt-6.2-sol`, Dec 7 (24h) | 3,029 | 19.43M | 730.90M | 1.21M | 124.05 USD |
+| `gpt-6.3-astra` (Dec 12) | 4,542 | 8.6M | 626.6M | 1.05M | $361* |
+| `claude-opus-5-5` (Dec 10-11 avg) | 1,783 | 5.4M† | 462.2M | 1.11M | $158 |
+| `gpt-6.2-sol` (Dec 7) | 3,029 | 19.4M | 730.9M | 1.21M | $124 |
+| `gpt-6.2-astra` (Dec 7) | 1,358 | 2.4M | 182.0M | 0.40M | $108 |
 
-*(`*` API-equivalent; 80 helper turns raise Astra to 372.71 USD. On the same account, 3,833 `gpt-6.2-sol` subagent turns added 65.50 USD / 362.74M tokens, totaling ~1.01B OpenAI tokens in 24 hours.)*
+*(`*` API-equivalent; 80 helper turns bring Astra to $373. `†` 5.44M cache write + 4k uncached input. On Dec 12, 3,833 `gpt-6.2-sol` subagent turns added $66 / 362.7M tokens on the same account, totaling ~1.01B OpenAI tokens.)*
+
+![Daily main-session cost breakdown and turn rate by model](/images/gpt-6-3-astra-daily-burn.svg)
 
 Three mechanics drove the burn:
 
