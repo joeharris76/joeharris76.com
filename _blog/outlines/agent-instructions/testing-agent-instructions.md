@@ -1,4 +1,4 @@
-# Outline: 6,200 Lines of AGENTS.md, Zero Deleted: Why Ablations Lie
+# Outline: Measure Twice Before Cutting AGENTS.md
 
 Draft: `_blog/drafts/agent-instructions/testing-agent-instructions.md`.
 
@@ -22,8 +22,7 @@ in compact footnotes under each table). Link to
 
 **Length.** 2,000 to 2,400 prose words plus tables.
 
-**Title.** "6,200 Lines of AGENTS.md, Zero Deleted: Why Ablations Lie" (57
-characters).
+**Title.** "Measure Twice Before Cutting AGENTS.md" (38 characters).
 
 ## Sources
 
