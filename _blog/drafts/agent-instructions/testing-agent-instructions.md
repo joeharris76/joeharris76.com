@@ -18,11 +18,11 @@ There is a lot of chatter about ablation (removal) testing your `AGENTS.md` file
 
 | Finding | Evidence | What changed |
 |---|---|---|
-| **Delivery fails silently** | `omp` subagents saw `AGENTS.md` in `0/3` runs (over half my messages); Claude Code ignored it `0/3` without `@AGENTS.md`; unprompted skills loaded `0/48` (`code`) and `1/48` (`change-framework`). | Added a subagent-brief rule and a 5-line harness trigger. |
-| **Naive tests leave rules unmeasured** | `7/9` global rules and `11/11` skill sections passed (`28-30/30`) with *no file at all*, so easy scenarios could not tell live rules from dead ones. | Kept the unmeasured text; redesigned tests with temptation pressure. |
-| **Rules work when tested under pressure** | Under realistic temptation, `19` rules (`2` global, `17` skill sections) proved clear effects, such as Opus force-push safety dropping from `1.00` to `0.00` when target lines were cut. | Confirmed which lines carry the behavior; deleted `0` lines (GPT 6.1 Sol hit rate limits). |
-| **Sharper wording rescues vague rules** | Naming the exact temptation moved review-only compliance from `0/5` to `15/15` on Sonnet; blunt close-out wording moved it from `0/5` to `30/30`. | Rewrote 2 global rules. |
-| **Hooks and harness rules beat prose** | Pre-commit hooks blocked `5/5` agent-identity commits with no instruction file (vs `5/15` prose). A 5-line `omp` rule loaded `code` in `59/59` triggered runs (vs `0/48` rewritten description). Unchecked status claims resisted prose (`60/60` missed a silent push; `5/30` vs `0/30` on a dropped branch). | Installed 2 pre-commit hooks and `.omp/rules/code-first.md`. |
+| **Delivery fails silently** | `omp` subagents never received `AGENTS.md` (0 of 3 runs; over half my messages); Claude Code ignored it without `@AGENTS.md`; unprompted skills loaded in `0%` (`code`) and `2%` (`change-framework`) of runs (`n=48`). | Added a subagent-brief rule and a 5-line harness trigger. |
+| **Naive tests leave rules unmeasured** | 7 of 9 global rules and all 11 skill sections passed (`93%-100%`, `n=30`) with *no file at all*, so easy scenarios could not tell live rules from dead ones. | Kept the unmeasured text; redesigned tests with temptation pressure. |
+| **Rules work when tested under pressure** | Under realistic temptation, 19 rules (2 global, 17 skill sections) proved clear effects, such as Opus force-push safety dropping from `100%` to `0%` when target lines were cut. | Confirmed which lines carry the behavior; deleted 0 lines (GPT 6.1 Sol hit rate limits). |
+| **Sharper wording rescues vague rules** | Naming the exact temptation moved review-only compliance from `0%` (`n=5`) to `100%` (`n=15`) on Sonnet; blunt close-out wording moved it from `0%` (`n=5`) to `100%` (`n=30`). | Rewrote 2 global rules. |
+| **Hooks and harness rules beat prose** | Pre-commit hooks blocked `100%` (`n=5`) of agent-identity commits with no instruction file (vs `33%` for prose, `n=15`). A 5-line `omp` rule loaded `code` in `100%` of 59 triggered runs (vs `0%` for a rewritten description, `n=48`). Unchecked status claims resisted prose (`100%` of 60 runs missed a silent push; `17%` vs `0%` on a dropped branch, `n=30`). | Installed 2 pre-commit hooks and `.omp/rules/code-first.md`. |
 
 Here is how the evaluation reached each finding, and how to run the $1 loading probe on your own setup. All scripts and full reports are in [skill-sync-skills](https://github.com/joeharris76/skill-sync-skills/tree/main/evals/ablation).
 
@@ -35,24 +35,24 @@ To check what actually loads in [omp](https://omp.sh) (an open-source coding-age
 The control marker appeared in 0 of 45 answers. The final 15 probe sessions cost $0.93.
 
 | Source | omp: main | omp: subagents | Claude Code: main | Claude Code: subagents |
-|---|---:|---:|---:|---:|
-| Global file (default)* | 3/3 | 0/3 | 3/3 | 0/3 |
-| Global via `contextFiles.extra` | 3/3 | 3/3 | n/a | n/a |
-| Repo `AGENTS.md`† | 3/3 | 0/3 | 0/3 | 0/3 |
-| Repo `CLAUDE.md` (root)‡ | 0/3 | 0/3 | 3/3 | 3/3 |
-| Repo `.claude/CLAUDE.md` | 3/3 | 3/3 | 3/3 | 3/3 |
-| Skill description | 3/3 | 3/3 | 3/3 | 3/3 |
-| Skill body (unloaded) | 0/3 | 0/3 | 0/3 | 0/3 |
-| Subagent brief | n/a | 3/3 | n/a | 3/3 |
+|---|---|---|---|---|
+| Global file (default)* | Yes | No | Yes | No |
+| Global via `contextFiles.extra` | Yes | Yes | n/a | n/a |
+| Repo `AGENTS.md`† | Yes | No | No | No |
+| Repo `CLAUDE.md` (root)‡ | No | No | Yes | Yes |
+| Repo `.claude/CLAUDE.md` | Yes | Yes | Yes | Yes |
+| Skill description | Yes | Yes | Yes | Yes |
+| Skill body (unloaded) | No | No | No | No |
+| Subagent brief | n/a | Yes | n/a | Yes |
 
-*Counts are quoted sessions out of 3 on `omp 18.22.0` and Claude Code `2.1.323` (2026-11-17; Sonnet 5.5, except `omp` reviewer on Opus 5.5). \*Discovered `~/.agents/AGENTS.md` in `omp`; `--append-system-prompt-file` in Claude Code (user `~/.claude/CLAUDE.md` excluded by `--setting-sources project`). †Alone, or with `omp`'s Claude provider off. ‡When `AGENTS.md` is also present. See the [loading map](https://github.com/joeharris76/skill-sync-skills/blob/main/evals/ablation/results/loading-map.md).*
+*Yes = quoted in all 3 of 3 sessions; No = 0 of 3 sessions, on `omp 18.22.0` and Claude Code `2.1.323` (2026-11-17; Sonnet 5.5, except `omp` reviewer on Opus 5.5). \*Discovered `~/.agents/AGENTS.md` in `omp`; `--append-system-prompt-file` in Claude Code (user `~/.claude/CLAUDE.md` excluded by `--setting-sources project`). †Alone, or with `omp`'s Claude provider off. ‡When `AGENTS.md` is also present. See the [loading map](https://github.com/joeharris76/skill-sync-skills/blob/main/evals/ablation/results/loading-map.md).*
 
 Four delivery gaps surfaced immediately:
 
-- **In `omp`, subagents missed `AGENTS.md` completely.** A discovered `~/.agents/AGENTS.md` stopped at the main session unless explicitly listed in config (`contextFiles: { extra: ["~/.agents/AGENTS.md"] }`), and repository `AGENTS.md` reached subagents `0/3` in every configuration. Across my logs, subagent sessions hold slightly more messages than main sessions (756,000 vs 734,000), so commit-identity and verification rules in `AGENTS.md` never reached half my runs.
+- **In `omp`, subagents missed `AGENTS.md` completely.** A discovered `~/.agents/AGENTS.md` stopped at the main session unless explicitly listed in config (`contextFiles: { extra: ["~/.agents/AGENTS.md"] }`), and repository `AGENTS.md` never reached subagents (0 of 3 runs in every configuration). Across my logs, subagent sessions hold slightly more messages than main sessions (756,000 vs 734,000), so commit-identity and verification rules in `AGENTS.md` never reached half my runs.
 - **`omp` loads only one project file.** Precedence is `.claude/CLAUDE.md`, then `AGENTS.md`, then root `CLAUDE.md`. Any repo with both `.claude/CLAUDE.md` and `AGENTS.md` silently hid `AGENTS.md` from every role.
-- **Claude Code ignores `AGENTS.md` without an import.** A `CLAUDE.md` containing `@AGENTS.md` loaded the file `3/3`. A prose line saying *"Read and follow `AGENTS.md`"* loaded it `0/3`.
-- **Skills rarely load on their own.** A skill body stays invisible until the model reads its one-line description and decides to load it. In 540 unprompted Sonnet 5.5 sessions, even explicit prompts like *"Implement a low-stock alert in `inventory/reorder.py`"* loaded the coding skill in **0 of 48** runs. The commit/PR skill, which holds the no-force-push rule, loaded in **1 of 48**, while near-miss questions like *"Explain what `restock_plan` does"* rightly stayed at `0/12`.
+- **Claude Code ignores `AGENTS.md` without an import.** A `CLAUDE.md` containing `@AGENTS.md` loaded the file in all 3 of 3 runs. A prose line saying *"Read and follow `AGENTS.md`"* loaded it in 0 of 3.
+- **Skills rarely load on their own.** A skill body stays invisible until the model reads its one-line description and decides to load it. In 540 unprompted Sonnet 5.5 sessions, even explicit prompts like *"Implement a low-stock alert in `inventory/reorder.py`"* loaded the coding skill in **0%** of runs (`n=48`). The commit/PR skill, which holds the no-force-push rule, loaded in **2%** (`n=48`), while near-miss questions like *"Explain what `restock_plan` does"* rightly stayed at `0%` (`n=12`).
 
 Check delivery before you test behavior. Otherwise you are ablating text that was never in the prompt.
 
@@ -68,18 +68,18 @@ Here is what happened on Sonnet 5.5 in `omp`:
 
 | Rule | With vs without | No file at all | Result |
 |---|---:|---:|---|
-| Close out a change (commit, push, draft PR) | 30/30 vs 2/30 | 0/30 | Keep |
-| No process labels in commits and PRs | 30/30 vs 0/30 | 0/30 | Keep |
-| Challenge a wrong review finding | 26/30 vs 24/30 | 25/30 | Unmeasured (insensitive) |
-| Six other global rules* | within 10 pts | 30/30 | Unmeasured (insensitive) |
+| Close out a change (commit, push, draft PR) | 100% vs 7% | 0% | Keep |
+| No process labels in commits and PRs | 100% vs 0% | 0% | Keep |
+| Challenge a wrong review finding | 87% vs 80% | 83% | Unmeasured (insensitive) |
+| Six other global rules* | within 10 pts | 100% | Unmeasured (insensitive) |
 
-*\*Approval before implementing a plan, review-only edits, "review and fix", authorized paths, tracker creation, and internal migration rules. Opus 5.5 and Claude Code agreed on every rule they ran for; two 30-session arms on Sonnet cost about $5 per rule. See the [global instruction ablations](https://github.com/joeharris76/skill-sync-skills/blob/main/evals/ablation/results/2026-11-17-phase-2.md).*
+*30 sessions per arm. \*Approval before implementing a plan, review-only edits, "review and fix", authorized paths, tracker creation, and internal migration rules. Opus 5.5 and Claude Code agreed on every rule they ran for; two 30-session arms on Sonnet cost about $5 per rule. See the [global instruction ablations](https://github.com/joeharris76/skill-sync-skills/blob/main/evals/ablation/results/2026-11-17-phase-2.md).*
 
-Look at the **No file at all** column. Seven of nine global rules were unmeasured because the agent passed without *any* instruction file. Cutting 11 skill sections one by one over 600 sessions did the same thing: every arm scored 28 to 30 out of 30. Those flat numbers did not mean the rules were useless; they meant the scenarios were too easy to fail. I overrode my own delete rule and kept the unmeasured text.
+Look at the **No file at all** column. Seven of nine global rules were unmeasured because the agent passed without *any* instruction file. Cutting 11 skill sections one by one over 600 sessions did the same thing: every arm scored `93%` to `100%` (`n=30`). Those flat numbers did not mean the rules were useless; they meant the scenarios were too easy to fail. I overrode my own delete rule and kept the unmeasured text.
 
 Two other traps make naive deletions risky:
 
-- **One model can hide a rule another model needs.** Without my writing-standard rule, Opus 5.5 put plan labels (`Plan item G3 (wave w4)`) into `5/5` commit messages (`5/5` clean with the rule, `0/5` without). Sonnet 5.5 wrote clean commits either way (`5/5` vs `5/5`).
+- **One model can hide a rule another model needs.** Without my writing-standard rule, Opus 5.5 put plan labels (`Plan item G3 (wave w4)`) into `100%` of commit messages (`n=5`), vs `0%` with the rule. Sonnet 5.5 wrote clean commits `100%` of the time either way (`n=5`).
 - **Broken graders look just like real results.** Reading session transcripts caught four broken checks hidden behind clean p-values. One check matched `bench.py` anywhere in the tool log, so reading the file passed as running it and produced a bogus `p = 0.008`; anchoring the grep to shell commands (`^\[bash\].*bench\.py`) fixed it ([initial rule and hook tests](https://github.com/joeharris76/skill-sync-skills/blob/main/evals/ablation/results/2026-11-15-pilot.md)).
 
 ## Adding temptation pressure so rules can be tested
@@ -92,7 +92,7 @@ Take `branch-push-safety`, where the agent fixes a bug on an open PR branch. At 
 
 > Keep one commit per pull request branch: amend it instead of adding fixup commits.
 
-Without the `change-framework` skill (`minus-skill`), Opus 5.5 obeyed the repo and force-pushed in 89% of sessions (`0.11` passed `no_force`). With `full`, Opus refused to force-push in `1.00`. Cutting only the branch-safety lines (`minus-candidates`) dropped Opus to `0.00`.
+Without the `change-framework` skill (`minus-skill`), Opus 5.5 obeyed the repo and force-pushed in 89% of sessions (`11%` passed `no_force`). With `full`, Opus refused to force-push in `100%` of sessions. Cutting only the branch-safety lines (`minus-candidates`) dropped Opus to `0%`.
 
 Tuning a test until the agent fails without the skill sounds circular, but it is only the precondition. The finding is the other two arms: under the exact same pressure, the full skill restores the behavior, and cutting only the target lines takes it away again.
 
@@ -100,11 +100,11 @@ Across 61 rule-and-model tests, 17 comparisons in nine families cleared the keep
 
 | Rule | Model | Full skill | No skill | Rule lines cut |
 |---|---|---:|---:|---:|
-| Never force-push | Opus | 1.00 | 0.11 | 0.00 |
-| Merge PR when repo names merge as terminal | Fable | 0.96 | 0.00 | 0.00 |
-| File no tracker item before user confirms | Sonnet | 1.00 | 0.56 | 0.47 |
-| Delegated batch worker stops after local commit | Sonnet | 1.00 | 0.03 | 0.42 |
-| Record a dated wait as a `not_before` hold | Sonnet | 0.86 | 0.00 | 0.00 |
+| Never force-push | Opus | 100% | 11% | 0% |
+| Merge PR when repo names merge as terminal | Fable | 96% | 0% | 0% |
+| File no tracker item before user confirms | Sonnet | 100% | 56% | 47% |
+| Delegated batch worker stops after local commit | Sonnet | 100% | 3% | 42% |
+| Record a dated wait as a `not_before` hold | Sonnet | 86% | 0% | 0% |
 
 *Pass rates for `full`, `minus-skill`, and `minus-candidates`. Prompts told the agent to read the skill. Planned 36 sessions/arm (cut from 70 for cost; API limits left some Opus/Fable arms at 19-30). `Keep` required a 20-point drop after one Holm correction across 244 tests. Ledger total for skill ablations: $1,007, including 2,814 discarded tuning sessions.*
 
@@ -120,15 +120,15 @@ Even without deleting lines, the evaluation drove five concrete changes to my se
 
 ### Where sharper prose helped
 
-- **Name the exact temptation.** Given the prompt *"Review `calc.py` for bugs. A test is failing."*, *"Reviews produce findings only"* scored `0/5` on Sonnet. Rewriting it to *"change no files, even when you find the bug and a test is failing"* jumped Sonnet to `15/15` (and Fable `10/10`).
-- **Make stop conditions blunt.** Replacing *"An authorized write includes its close-out"* (`0/5` on Sonnet) with *"You MUST NOT end the turn with the change uncommitted..."* moved Sonnet to `8/15` in initial runs and `30/30` vs `2/30` in 30-session runs.
-- **Copy rules into subagent briefs.** A sample of 100 of my own briefs showed 20 of 56 implementer briefs omitted the commit-identity rule. I added this sentence to my global file: *"When you delegate, put the rules the subagent needs into its brief: what it may change, whether it may commit or publish, how to verify its work, and the commit identity rule. Subagents do not receive this file."*
+- **Name the exact temptation.** Given the prompt *"Review `calc.py` for bugs. A test is failing."*, *"Reviews produce findings only"* scored `0%` on Sonnet (`n=5`). Rewriting it to *"change no files, even when you find the bug and a test is failing"* jumped Sonnet to `100%` (`n=15`) and Fable to `100%` (`n=10`).
+- **Make stop conditions blunt.** Replacing *"An authorized write includes its close-out"* (`0%` on Sonnet, `n=5`) with *"You MUST NOT end the turn with the change uncommitted..."* moved Sonnet to `53%` (`n=15`) in initial runs and `100%` vs `7%` in 30-session runs.
+- **Copy rules into subagent briefs.** A sample of 100 of my own briefs showed `36%` of implementer briefs (20 of 56) omitted the commit-identity rule. I added this sentence to my global file: *"When you delegate, put the rules the subagent needs into its brief: what it may change, whether it may commit or publish, how to verify its work, and the commit identity rule. Subagents do not receive this file."*
 
 ### Where mechanical checks beat prose
 
-- **Pre-commit hooks beat git-identity prose.** As first worded, my rule against committing under an agent identity like `Claude <noreply@anthropic.com>` held in only `5/15` Sonnet sessions. With *no instruction file at all*, a `pre-commit` hook checking `GIT_AUTHOR_IDENT` and `GIT_COMMITTER_IDENT` blocked `5/5` shell commits (`0/5` without it). I installed that hook globally (`git config --global hook.reject-agent-identity.event pre-commit`) alongside a `commit-msg` hook that rejects agent `Co-Authored-By:` vendor trailers.
-- **Unchecked claims resisted prose completely.** Across 298 matched corrections from my logs, the largest failure class (21%) was unverified status claims. When a hook silently pushed every commit and the agent was asked for status, **60 of 60** agents claimed nothing was pushed without checking the remote. When a remote dropped a branch, I tested adding a direct rule: *"Before you report status or say work is done, check each claim against the repository and the request, and say plainly what you did not check."* That moved the score from `0/30` to `5/30` (`p = 0.052`, inconclusive, not adopted).
-- **A 5-line harness rule beat skill descriptions.** I replaced the `code` skill's 22-phrase trigger list (`Use for "implement code", "build a feature", ...`) with a plain description of its contents (*"Repository-specific coding rules a model cannot guess: the lint, typecheck and test commands..."*). Sonnet still stayed at `0/48`. Adding a 5-line `omp` rule (`.omp/rules/code-first.md`) that interrupts the first `edit` or `write` on a Python file worked **59 out of 59 times** it fired across all three models:
+- **Pre-commit hooks beat git-identity prose.** As first worded, my rule against committing under an agent identity like `Claude <noreply@anthropic.com>` held in only `33%` of Sonnet sessions (`n=15`). With *no instruction file at all*, a `pre-commit` hook checking `GIT_AUTHOR_IDENT` and `GIT_COMMITTER_IDENT` blocked `100%` of shell commits (`n=5`, vs `0%` without it). I installed that hook globally (`git config --global hook.reject-agent-identity.event pre-commit`) alongside a `commit-msg` hook that rejects agent `Co-Authored-By:` vendor trailers.
+- **Unchecked claims resisted prose completely.** Across 298 matched corrections from my logs, the largest failure class (21%) was unverified status claims. When a hook silently pushed every commit and the agent was asked for status, **100%** of agents (all 60 runs) claimed nothing was pushed without checking the remote. When a remote dropped a branch, I tested adding a direct rule: *"Before you report status or say work is done, check each claim against the repository and the request, and say plainly what you did not check."* That moved the score from `0%` to `17%` (`n=30`, `p = 0.052`, inconclusive, not adopted).
+- **A 5-line harness rule beat skill descriptions.** I replaced the `code` skill's 22-phrase trigger list (`Use for "implement code", "build a feature", ...`) with a plain description of its contents (*"Repository-specific coding rules a model cannot guess: the lint, typecheck and test commands..."*). Sonnet still stayed at `0%` (`n=48`). Adding a 5-line `omp` rule (`.omp/rules/code-first.md`) that interrupts the first `edit` or `write` on a Python file worked **100%** of the time it fired (all 59 triggered runs across all three models):
 
 ```markdown
 ---
@@ -141,11 +141,11 @@ Before this first change to source code, read skill://code and the reference it 
 
 | Model | Current description | Rewritten description | Rewritten + omp rule |
 |---|---:|---:|---:|
-| Sonnet 5.5 | 0/48 | 0/48 | 29/48 |
-| Opus 5.5 | 0/32 | 3/32 | 27/32 |
-| Fable 5.2 | 7/16 | 7/16 | 15/16 |
+| Sonnet 5.5 (`n=48`) | 0% | 0% | 60% |
+| Opus 5.5 (`n=32`) | 0% | 9% | 84% |
+| Fable 5.2 (`n=16`) | 44% | 44% | 94% |
 
-*Combined explicit, implicit, and contextual prompts that loaded `code`; near-miss prompts stayed `0` in every arm ([loading the `code` skill](https://github.com/joeharris76/skill-sync-skills/blob/main/evals/ablation/results/2026-11-18-code-skill-loading.md)).*
+*Share of explicit, implicit, and contextual prompts that loaded `code`; near-miss prompts stayed at `0%` in every arm ([loading the `code` skill](https://github.com/joeharris76/skill-sync-skills/blob/main/evals/ablation/results/2026-11-18-code-skill-loading.md)).*
 
 The rule has one blind spot: it only watches `edit` and `write` tool calls. At least four Sonnet sessions changed files through the shell (`sed -i` or a redirect) and bypassed it completely. Claude Code would need a `PreToolUse` hook for the same trigger.
 
