@@ -39,17 +39,16 @@ Public, in `joeharris76/skill-sync-skills` under `evals/ablation/`:
 | DIALS | `scenarios3_cf.py`, `prereg/phase3-dials.json` |
 | PROBE | `loading-map/probe.py` |
 
-Unpublished, from the author's notes and session logs: the line-reading study
-(65% keep), subagent vs main message counts (756,000 vs 734,000), real
-implementer brief audit (20/56 missing identity rule), and matched correction
-classes (21% of 298 unchecked claims).
+Unpublished, from the author's notes and session logs: subagent vs main message
+counts (756,000 vs 734,000), real implementer brief audit (20/56 missing
+identity rule), and matched correction classes (21% of 298 unchecked claims).
 
 ## Sections
 
 ### Opening / Hook
 
-Lead with the surprise: weeks of ablation sessions and >$1,800 spent trying to
-prune 6,200 lines of rules and skills, with zero deletions, because two traps
+Lead with the surprise: weeks of ablation sessions trying to prune 6,200 lines
+of `AGENTS.md` rules and skills, with zero deletions, because two checks
 invalidated naive tests. Define terms inline; no glossary box.
 
 ### 1. Trap one: text on disk is not text in the prompt
