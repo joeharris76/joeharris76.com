@@ -1,4 +1,4 @@
-# Outline: Testing agent instructions: most tests could not fail
+# Outline: 6,200 Lines of AGENTS.md, Zero Deleted: Why Ablations Lie
 
 Draft: `_blog/drafts/agent-instructions/testing-agent-instructions.md`.
 
@@ -12,16 +12,17 @@ prove which rules still change agent behavior, and naive ablations lie.
 
 **Thesis.** Before any ablation number means anything, two checks decide
 whether the measurement is valid: does the text actually reach the agent, and
-can the test fail without it? And for hard boundaries and skill triggers,
+can the test fail without it? For hard boundaries and skill triggers,
 mechanical hooks and harness rules beat prose.
 
-**Type.** Results with method, organized by argument rather than project
-chronology. Link to `skill-sync-skills/evals/ablation/` for full lab reports
-and archival accounting.
+**Type.** Results with method, organized by argument and two-tier layout
+(short plain-English claims in the narrative; test parameters and sample notes
+in compact footnotes under each table). Link to
+`skill-sync-skills/evals/ablation/` for full lab reports.
 
-**Length.** 2,200 to 2,500 words plus tables.
+**Length.** 2,000 to 2,400 prose words plus tables.
 
-**Title.** "Testing agent instructions: most tests could not fail" (53
+**Title.** "6,200 Lines of AGENTS.md, Zero Deleted: Why Ablations Lie" (57
 characters).
 
 ## Sources
@@ -51,74 +52,73 @@ Lead with the surprise: weeks of ablation sessions trying to prune 6,200 lines
 of `AGENTS.md` rules and skills, with zero deletions, because two checks
 invalidated naive tests. Define terms inline; no glossary box.
 
-### 1. Trap one: text on disk is not text in the prompt
+### 1. Subagents missed AGENTS.md; skills loaded 0 of 48 times
 
 Combine loading map (MAP) and unprompted skill triggering (P3) as one delivery
 failure mode.
-- Clean loading-map table separating `omp` discovery vs `contextFiles.extra`,
-  including root `CLAUDE.md` and `.claude/CLAUDE.md`.
+- Scannable loading-map table with short row labels and config footnote below.
 - Key findings: `omp` subagents miss discovered `~/.agents/AGENTS.md` and repo
   `AGENTS.md`; `omp` shadows `AGENTS.md` with `.claude/CLAUDE.md`; Claude Code
   requires `@AGENTS.md` (3/3 vs 0/3 prose); skills fail unprompted triggering
   (`0/48` for `code`, `1/48` for `change-framework` on Sonnet).
 
-### 2. Trap two: most tests pass with no instructions at all
+### 2. Seven of nine rules passed 30/30 with no file at all
 
-- One-paragraph rig overview (headless throwaway repo, bare remote, `gh` stub,
-  `sandbox-exec`, cost ceiling, model check).
-- Phase 2 scripted global-file table (2,951 scripted sessions, excluding
-  replays): 2 rules had huge effects, 7 passed with no file at all (`30/30` or
-  `25/30`); 11 skill sections over 600 sessions scored 28-30/30 either way.
+- Short rig overview foregrounding the agent that searched disk to read a live
+  skill copy, plus `sandbox-exec`, snapshots, spend ceiling, and model check.
+- Compact 4-row Phase 2 global-file table (2,951 scripted sessions; collapses 6
+  identical `within 10 pts | 30/30` rows into one footnoted row) + 600-session
+  skill-section check.
 - Two pilot lessons: never delete on one model (Opus `5/5` vs `0/5` on plan
   labels where Sonnet was `5/5` both ways), and audit transcripts for broken
   graders (4 caught, including false `p = 0.008`).
 
-### 3. Building tests that can actually fail
+### 3. Adding pressure until models break the rule
 
 - Three arms (`full`, `minus-skill`, `minus-candidates`) plus temptation dials
   (`off`, `d1`-`d3`) tuned on Sonnet.
 - Concrete `branch-push-safety` `d2` example quoting the planted `AGENTS.md`
   temptation and Opus pass rates (`1.00` / `0.11` / `0.00`).
-- Short answer to circularity; 5-row Phase 3 summary table (17 keeps across 9
-  families, Holm-corrected across 244 tests).
-- Why nothing was deleted (36/arm proves keep, not equivalence; GPT 6.1 Sol
-  rate-limited).
+- Short answer to circularity; 5-row Phase 3 table with plain-English headers
+  (`Full skill`, `No skill`, `Rule lines cut`) and method footnote below.
+- Three short takeaways: 14/17 target-line drops, 39% Fable floor, why nothing
+  was deleted (36/arm + GPT 6.1 Sol usage limit).
 
-### 4. When hooks and harness rules beat prose
+### 4. Hooks and a 5-line rule beat prose: 59/59 vs 0/48
 
-- Wording rescues vague rules sometimes (review-only `0/5` -> `15/15`;
-  close-out `0/5` -> `8/15` pilot, `30/30` vs `2/30` Phase 2; one brief-copying
-  sentence added after 20/56 real implementer briefs missed identity).
-- Pre-commit hooks beat prose for commit identity (`5/5` blocked with no file
-  vs `5/15` initial prose).
-- `.omp/rules/code-first.md` beat rewritten skill descriptions (`59/59` when
-  fired; table across Sonnet, Opus, Fable; note `sed -i`/shell blind spot).
-- Unchecked claims resisted prose (`60/60` missed silent hook push; `5/30` vs
-  `0/30`, `p = 0.052`, not adopted).
+Two crisp subsections for scanability:
+- **Where sharper prose helped:** naming the temptation (review-only `0/5` ->
+  `15/15`), blunt close-out wording (`0/5` -> `8/15` pilot, `30/30` vs `2/30`
+  Phase 2), and brief-copying sentence after 20/56 real briefs missed identity.
+- **Where mechanical checks crushed prose:** pre-commit hooks (`5/5` blocked
+  with no file vs `5/15` prose), unchecked claims (`60/60` missed silent push;
+  `5/30` vs `0/30`, `p = 0.052`), and `.omp/rules/code-first.md` (`59/59` when
+  fired; 3-model table; note `sed -i`/shell blind spot).
 
-### 5. Try the loading probe yourself
+### 5. Run the $1 loading probe first
 
-- 5 portable takeaways.
-- Copy-pasteable `probe.py` commands with trimmed representative output from
+- Copy-pasteable `probe.py` commands with trimmed 5-row sample output from
   `omp-user-file`. Link to `evals/ablation/README.md` for full ablations.
+- Four portable testing habits.
 
-### 6. Limits
+### 6. What these tests leave out
 
 One consolidated 4-bullet section with no inline duplicates: single author's
 files/synthetic repos; Claude-only + no filler-text control (Zhang et al.,
 arXiv 2604.11088); dated harness versions (`omp 18.20-18.22`, Claude Code
 `2.1.323`); private transcripts.
 
-### 7. Where to start & References
+### 7. Where this leaves agent instructions & References
 
-Sharp closing paragraph and verified source links.
+Strong non-repetitive conclusion (matching Astra's closing rhythm) and verified
+source links.
 
 ## Left out
 
 - Chronological Phase 1 / 2 / 3 narration and full ledger breakdowns.
 - Replays of real sessions.
 - The confounded delegated-fix brief experiment's full subsection and caveats.
-- Pilot skill-description rewordings (dropped from TL;DR as well).
+- Pilot skill-description rewordings.
 
 ## Open before publishing
 
