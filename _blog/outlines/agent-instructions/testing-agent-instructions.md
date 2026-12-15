@@ -4,36 +4,25 @@ Draft: `_blog/drafts/agent-instructions/testing-agent-instructions.md`.
 
 ## Reader, problem and thesis
 
-**Reader.** An engineer who maintains instruction files and skills for coding
-agents and wants to know which parts work.
+**Reader.** An engineer who maintains `AGENTS.md`, `CLAUDE.md`, and skills for
+coding agents and wants to know which parts actually change behavior.
 
-**Problem.** Instruction files grow one rule at a time, each added after
-something went wrong. Reading the file cannot show which rules still change
-what the agent does.
+**Problem.** Instruction files grow one scar at a time. Reading them cannot
+prove which rules still change agent behavior, and naive ablations lie.
 
-**Thesis.** You can measure whether an instruction changes agent behavior.
-Two checks decide whether the measurement means anything, and both come
-before the measurement itself: does the text reach the agent, and can the
-test fail without it?
+**Thesis.** Before any ablation number means anything, two checks decide
+whether the measurement is valid: does the text actually reach the agent, and
+can the test fail without it? And for hard boundaries and skill triggers,
+mechanical hooks and harness rules beat prose.
 
-**Type.** Results with method. The results come from one person's files and
-will not transfer; the two checks will. The post leads with the checks and
-uses the results as illustration.
+**Type.** Results with method, organized by argument rather than project
+chronology. Link to `skill-sync-skills/evals/ablation/` for full lab reports
+and archival accounting.
 
-**Length.** 3,000 to 3,300 words plus tables.
+**Length.** 2,200 to 2,500 words plus tables.
 
 **Title.** "Testing agent instructions: most tests could not fail" (53
-characters). It names the finding. A "how to test your AGENTS.md" title would
-promise a tool that takes the reader's own file, and the test rig does not do
-that yet.
-
-## Terms
-
-- "Harness" means omp or Claude Code only. The evaluation runner is "the test
-  rig".
-- Define on first use: instruction file, skill, harness, subagent, brief,
-  arm, pre-registration, band (keep, within, inconclusive), judged check,
-  Holm correction.
+characters).
 
 ## Sources
 
@@ -45,139 +34,97 @@ Public, in `joeharris76/skill-sync-skills` under `evals/ablation/`:
 | MAP | `results/loading-map.md` |
 | P2 | `results/2026-11-17-phase-2.md` |
 | P3 | `results/2026-11-18-phase-3.md` |
-| README | `README.md` |
-| PREREG | `prereg/subagent-briefs.md`, `prereg/phase3-amendments.md` |
 | TRIGGER | `results/2026-11-18-code-skill-loading.md` |
+| README | `README.md` |
+| DIALS | `scenarios3_cf.py`, `prereg/phase3-dials.json` |
+| PROBE | `loading-map/probe.py` |
 
-Unpublished, from the author's own notes and session logs: the line-reading
-study (STUDY), the phase 2 plan (PLAN2) and the sample of subagent briefs
-(BRIEFS). A figure from these carries its tag below so it can be rechecked.
+Unpublished, from the author's notes and session logs: the line-reading study
+(65% keep), subagent vs main message counts (756,000 vs 734,000), real
+implementer brief audit (20/56 missing identity rule), and matched correction
+classes (21% of 298 unchecked claims).
 
 ## Sections
 
-### TL;DR
+### Opening / Hook
 
-What was run and when, the two checks, and the full list of outcomes: one
-sentence, two reworded rules, three reworded descriptions, two commit hooks,
-one omp rule, no deletions.
+Lead with the surprise: weeks of ablation sessions and >$1,800 spent trying to
+prune 6,200 lines of rules and skills, with zero deletions, because two traps
+invalidated naive tests. Define terms inline; no glossary box.
 
-### 1. Reading a rule does not show whether it works
+### 1. Trap one: text on disk is not text in the prompt
 
-- The reading study rated 65% of instruction lines "keep" (STUDY). It judged
-  text and could not judge behavior.
-- No example here. The model-by-model contrast belongs to section 4.
+Combine loading map (MAP) and unprompted skill triggering (P3) as one delivery
+failure mode.
+- Clean loading-map table separating `omp` discovery vs `contextFiles.extra`,
+  including root `CLAUDE.md` and `.claude/CLAUDE.md`.
+- Key findings: `omp` subagents miss discovered `~/.agents/AGENTS.md` and repo
+  `AGENTS.md`; `omp` shadows `AGENTS.md` with `.claude/CLAUDE.md`; Claude Code
+  requires `@AGENTS.md` (3/3 vs 0/3 prose); skills fail unprompted triggering
+  (`0/48` for `code`, `1/48` for `change-framework` on Sonnet).
 
-### 2. Check one: does the text reach the agent?
+### 2. Trap two: most tests pass with no instructions at all
 
-- Method: a unique marker per source, each role asked to quote what it holds,
-  a control file nothing loads. Control quoted in 0 of 45 answers (MAP,
-  "Method").
-- Table with the condition for each row stated in the row label, and a note
-  that rows come from more than one omp configuration (MAP, "Result").
-- Four results, each with its condition (MAP, "Result", "Direct answers";
-  P2, "Where instructions load"):
-  - omp: a discovered global file stops at the main session;
-    `contextFiles.extra` delivers it to subagents 3/3.
-  - omp subagents never receive the repository `AGENTS.md`.
-  - omp loads one project file; `.claude/CLAUDE.md` shadows `AGENTS.md`.
-  - Claude Code loads `AGENTS.md` only through an `@AGENTS.md` import (3/3
-    against 0/3 for a prose pointer).
-- The message counts (756,000 against 734,000) cover every harness, so they
-  size delegation in general and say nothing about omp alone (PLAN2).
-- Limits beside the table: 3 sessions per cell, almost all on one model, dated
-  versions.
+- One-paragraph rig overview (headless throwaway repo, bare remote, `gh` stub,
+  `sandbox-exec`, cost ceiling, model check).
+- Phase 2 scripted global-file table (2,951 scripted sessions, excluding
+  replays): 2 rules had huge effects, 7 passed with no file at all (`30/30` or
+  `25/30`); 11 skill sections over 600 sessions scored 28-30/30 either way.
+- Two pilot lessons: never delete on one model (Opus `5/5` vs `0/5` on plan
+  labels where Sonnet was `5/5` both ways), and audit transcripts for broken
+  graders (4 caught, including false `p = 0.008`).
 
-### 3. The test rig
+### 3. Building tests that can actually fail
 
-- One headless session per scenario, arm and repeat; checks are shell
-  commands (README, "How a session runs").
-- Four guards in one paragraph (README, "Guards").
-- Two limits: macOS only with a fixed list of hidden folders; sessions read
-  the user's own omp settings (P3, "Limits").
+- Three arms (`full`, `minus-skill`, `minus-candidates`) plus temptation dials
+  (`off`, `d1`-`d3`) tuned on Sonnet.
+- Concrete `branch-push-safety` `d2` example quoting the planted `AGENTS.md`
+  temptation and Opus pass rates (`1.00` / `0.11` / `0.00`).
+- Short answer to circularity; 5-row Phase 3 summary table (17 keeps across 9
+  families, Holm-corrected across 244 tests).
+- Why nothing was deleted (36/arm proves keep, not equivalence; GPT 6.1 Sol
+  rate-limited).
 
-### 4. Five repeats: large effects and broken graders
+### 4. When hooks and harness rules beat prose
 
-- 1,390 sessions, 141.82 USD, plus 370 follow-up sessions with no recorded
-  cost (PILOT, opening, "Follow-up experiments").
-- Table of three contrasts by model (PILOT, "The models behave differently").
-- Wording: 0/5 against 15/15 (PILOT, "Rewordings tested and adopted").
-- The identity rule and the hook as two separate results: 5/15 as first
-  worded; a hook with no instruction file blocked 5/5 (PILOT, "Global file,
-  section by section", "Commit-identity hook"). Two hooks were installed.
-- One grader fault as the example, of four.
-- What five repeats can show (README, "Reading the results").
+- Wording rescues vague rules sometimes (review-only `0/5` -> `15/15`;
+  close-out `0/5` -> `8/15` pilot, `30/30` vs `2/30` Phase 2; one brief-copying
+  sentence added after 20/56 real implementer briefs missed identity).
+- Pre-commit hooks beat prose for commit identity (`5/5` blocked with no file
+  vs `5/15` initial prose).
+- `.omp/rules/code-first.md` beat rewritten skill descriptions (`59/59` when
+  fired; table across Sonnet, Opus, Fable; note `sed -i`/shell blind spot).
+- Unchecked claims resisted prose (`60/60` missed silent hook push; `5/30` vs
+  `0/30`, `p = 0.052`, not adopted).
 
-### 5. Thirty repeats: most tests could not fail
+### 5. Try the loading probe yourself
 
-- Pre-registration and bands defined (README, "Guards", "Decisions").
-- 3,173 sessions; 623 USD from the ledger; about 5 USD to test one rule in
-  two arms on Sonnet (P2, run table).
-- The central table with a single "with and without" column and the no-file
-  column (P2, "Rules in the global file").
-- The deviation from the pre-registered delete rule, stated once (P2,
-  "Decision rule and one deviation").
-- The adopted sentence (P2, "New rules tried"), with three cautions:
-  - the "keep" came from the brief check; the scored commit check did not
-    reach the bar on any row (P2, "New rules tried"; PREREG);
-  - Opus could not show an effect;
-  - the rig supplies the global file by the route that reaches subagents
-    (MAP, third column), so the test does not reproduce the loading gap.
-- Why an addition was adopted on one model while deletions need two.
-- Real briefs: 20 of 56 implementer briefs left the identity rule out, 7
-  more in part (BRIEFS).
-- Claims without checks: 60 of 60; 5/30 against 0/30 (p = 0.052) shown as
-  inconclusive and not acted on (P2). Largest class of real corrections, 21%
-  of 298 (PLAN2).
+- 5 portable takeaways.
+- Copy-pasteable `probe.py` commands with trimmed representative output from
+  `omp-user-file`. Link to `evals/ablation/README.md` for full ablations.
 
-### 6. Check two: build tests that can fail
+### 6. Limits
 
-- Three arms; `minus-skill` is the sensitivity control (P3, opening).
-- Temptation levels, the Sonnet tuning pilot, and its coarseness: scored
-  `minus-skill` arms often passed under 10%, far from the 50% target (PREREG,
-  "Dial levels"; P3 table).
-- Answer the circularity objection before the table.
-- Sample: 36 per arm, cut from 70; some arms 19 to 30 (PREREG, "Sample"; P3,
-  opening).
-- Table: one row from each of five families, including one where
-  `minus-skill` stayed at 0.56 (P3, "Sections that matter").
-- Insensitive families; the full skill not always followed; no filler-text
-  arm; no deletions (P3).
+One consolidated 4-bullet section with no inline duplicates: single author's
+files/synthetic repos; Claude-only + no filler-text control (Zhang et al.,
+arXiv 2604.11088); dated harness versions (`omp 18.20-18.22`, Claude Code
+`2.1.323`); private transcripts.
 
-### 7. Text that matters still has to load
+### 7. Where to start & References
 
-- Trigger evaluation table for four skills (P3, "Trigger evaluation").
-- The force-push rule was scored on Opus and Fable, so its effect on Sonnet
-  is inference.
-- Follow-up table for all three models and three arms (TRIGGER). The omp
-  rule fired in 59 sessions and the agent read the skill in all 59. It cannot
-  fire on shell edits: at least four Sonnet sessions changed source that way
-  and none read the skill.
-
-### 8. The recipe
-
-Eight steps. Lead the commands with the loading probe, which runs unchanged.
-State that the rig runs the author's scenarios and fixtures.
-
-### 9. Limits
-
-One person's configuration; the most-used models were not the ones tested;
-built-for-test repositories; temptation levels set on one model; a thin
-loading probe; dated versions; same-family labels; private sources.
-
-### 10. Where to start
-
-The loading probe, then one rule with a no-instructions arm.
+Sharp closing paragraph and verified source links.
 
 ## Left out
 
+- Chronological Phase 1 / 2 / 3 narration and full ledger breakdowns.
 - Replays of real sessions.
-- Judge calibration, beyond one sentence.
-- The GPT pilot tables and the outcomes study.
-- A combined total for sessions or cost.
-- How the work was organised.
+- The confounded delegated-fix brief experiment's full subsection and caveats.
+- Pilot skill-description rewordings (dropped from TL;DR as well).
 
-## Open questions for the author
+## Open before publishing
 
-1. Labels for the post. The site has no label for agent tooling yet.
-2. The loading probe ran on omp 18.22. omp is now at version 19. Rerun the
-   probe before publishing?
+1. Labels: reuse `ai`, `coding-agents`, `llms` (introduced by PR #12) unless
+   the author wants a narrower tag.
+2. Loading probe version: `omp` is now at `19.x` (measured on `18.22`). Decide
+   whether to rerun `probe.py` on `omp 19` before publishing or keep the
+   November `18.22` scope explicit.
