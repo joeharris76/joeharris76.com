@@ -8,13 +8,13 @@ Open before publishing: rerun the loading probe on omp 19.x, or keep the Novembe
 
 # Testing agent instructions: most tests could not fail
 
-> Two checks to pass before you trust an `AGENTS.md` ablation, and why hooks and harness rules beat prose for the rules that matter.
+> Two checks to run before you trust an `AGENTS.md` ablation, and what happened when I tried to prune 6,200 lines of rules and skills.
 
-I spent weeks running thousands of ablation sessions, and over $1,800 in API spend, trying to prune 6,200 lines of agent instructions and skills. I deleted zero lines. Before any ablation number means anything, your setup has to pass two checks that most evaluations fail: does the text actually reach the agent, and can the test fail without it?
+I spent weeks running thousands of ablation sessions to prune 6,200 lines of `AGENTS.md` rules and skills, and deleted nothing. Before any ablation number means anything, you have to pass two checks most setups fail: does the text actually reach the agent, and can the test fail without it?
 
-Like most people using coding agents heavily, my instruction files (`AGENTS.md`, `CLAUDE.md`, and on-demand skills) grew one scar at a time. Something went wrong, I added a rule, and nothing ever came out. Reading every line by hand rated 65% of the text worth keeping and caught real drift, but reading text cannot prove an agent obeys it.
+Like most people using coding agents heavily, my instruction files grew one scar at a time. Something went wrong, I added a rule, and nothing ever came out. Reading the files could not tell me which rules still changed behavior and which were dead weight. So I built a sandboxed test rig to remove rules one by one and measure what broke.
 
-So I built a sandboxed test rig to remove rules one by one and count what broke. Almost everything I learned was about why my tests were lying to me, and why mechanical checks beat extra prose for hard boundaries. The scripts and full reports are in [skill-sync-skills](https://github.com/joeharris76/skill-sync-skills/tree/main/evals/ablation).
+Almost everything I learned was about why my tests were lying to me, and why hooks and harness rules beat prose for the rules that actually matter. The scripts and full reports are in [skill-sync-skills](https://github.com/joeharris76/skill-sync-skills/tree/main/evals/ablation).
 
 ## Trap one: text on disk is not text in the prompt
 
@@ -173,7 +173,7 @@ Full ablation commands, arm definitions, and scenario fixtures are documented in
 - **One person's files and synthetic repos.** Most scenarios are small repositories built for one rule family at a time, and temptation dials tuned on Sonnet were reused on Opus and Fable (often pushing scored `minus-skill` pass rates under 10%).
 - **Claude-only decisions and no filler-text control.** Scored decisions cover Sonnet 5.5, Opus 5.5, and Fable 5.2 (no non-Claude model completed scored runs). [Zhang et al. (2026)](https://arxiv.org/abs/2604.11088) found random rule files can raise task pass rates as much as curated ones; my checks target narrow behaviors like `no_force` rather than general task completion, but I did not run a length-matched filler arm to confirm.
 - **Dated harness versions.** Measurements ran on `omp 18.20` to `18.22` and Claude Code `2.1.323`. `omp` is now on version 19, so the loading table reflects 18.22 until re-probed.
-- **Private transcripts.** Raw session transcripts, my reading study, and personal session logs are private; all aggregate reports, scripts, and pre-registrations are public.
+- **Private transcripts.** Raw session transcripts and personal session logs are private; all aggregate reports, scripts, and pre-registrations are public.
 
 ## Where to start
 
