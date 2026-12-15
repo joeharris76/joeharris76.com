@@ -6,9 +6,9 @@ Labels: ["ai", "coding-agents", "llms"]
 Open before publishing: rerun the loading probe on omp 19.x, or keep the November omp 18.22 scope explicit.
 -->
 
-# 6,200 Lines of AGENTS.md, Zero Deleted: Why Ablations Lie
+# Measure Twice Before Cutting AGENTS.md
 
-> Two checks to run before you trust an `AGENTS.md` ablation, and what happened when I tried to prune 6,200 lines of rules and skills.
+> 6,200 lines of `AGENTS.md`, zero deleted. There is a lot of chatter about ablation (removal) testing your agent instructions, but naive tests lie. Run these two checks before trusting the numbers.
 
 I spent weeks running thousands of ablation sessions to prune 6,200 lines of `AGENTS.md` rules and skills, and deleted nothing. Before any ablation number means anything, you have to pass two checks most setups fail: does the text actually reach the agent, and can the test fail without it?
 
